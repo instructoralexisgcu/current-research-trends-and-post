@@ -1,0 +1,57 @@
+name: Generate Daily Course Posts
+
+on:
+  schedule:
+    # 11:00 AM UTC = 7:00 AM ET (EDT) / 6:00 AM ET (EST)
+    # Runs Monday–Friday only
+    - cron: '0 11 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Generate posts for a specific date (YYYY-MM-DD). Leave blank for today.'
+        required: false
+        default: ''
+
+jobs:
+  generate-posts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate posts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "${{ github.event.inputs.target_date }}" ]; then
+            python generate_posts.py "${{ github.event.inputs.target_date }}"
+          else
+            python generate_posts.py
+          fi
+
+      - name: Commit and push new posts
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add posts/
+          # Only commit if there are changes
+          if git diff --staged --quiet; then
+            echo "No new posts to commit."
+          else
+            DATE=$(date +%Y-%m-%d)
+            git commit -m "Add daily course posts for ${DATE}"
+            git push
+          fi

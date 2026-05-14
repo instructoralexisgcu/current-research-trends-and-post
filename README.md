@@ -1,13 +1,15 @@
 # Daily Course Posts — Psychology & University Success
 
-A curated, research-backed daily post system for the following courses:
+Automatically generated, research-backed daily discussion posts for five courses.
+Posts appear every **Monday–Friday by 7 AM ET**, committed directly to this repository.
 
-| Course | Audience |
-|--------|----------|
-| Cognitive Psychology | Undergraduate |
-| Personality Psychology | Undergraduate |
-| Child & Adolescent Development | Undergraduate |
-| University Success (Online) | All levels — adult online learners |
+| Course | Slug |
+|--------|------|
+| Introduction to Psychology | `introduction-to-psychology` |
+| Cognitive Psychology | `cognitive-psychology` |
+| Personality Psychology | `personality-psychology` |
+| Child & Adolescent Development | `child-adolescent-development` |
+| University Success (Online Students) | `university-success` |
 
 ---
 
@@ -16,6 +18,7 @@ A curated, research-backed daily post system for the following courses:
 ```
 posts/
   YYYY-MM-DD/
+    introduction-to-psychology.md
     cognitive-psychology.md
     personality-psychology.md
     child-adolescent-development.md
@@ -23,24 +26,68 @@ posts/
 ```
 
 Each post includes:
-- **Topic & Theme** — the central idea for the day
-- **Why It Matters** — brief context connecting research to students' lives
-- **The Research** — summary of a current article, study, or media piece with citation
-- **AI & EdTech Angle** — how technology intersects with the topic (where applicable)
-- **Discussion Question** — 1–2 prompts students can respond to in the LMS
+- **Theme** — the day's central idea
+- **Why It Matters** — connects research to students' real lives
+- **The Research** — 2–3 current studies or articles with citations and links
+- **The Big Idea** — connects to a named course theory or concept
+- **AI & EdTech Angle** — how technology intersects with the topic
+- **Discussion Question** — ready to paste into any LMS
 
 ---
 
-## Recurring Themes Woven Throughout
+## One-Time Setup (Required)
+
+### 1. Add your Anthropic API Key
+
+In your GitHub repository go to:
+**Settings → Secrets and variables → Actions → New repository secret**
+
+| Name | Value |
+|------|-------|
+| `ANTHROPIC_API_KEY` | Your key from [console.anthropic.com](https://console.anthropic.com) |
+
+### 2. Enable GitHub Actions
+
+Go to **Actions** tab in your repo and click **"I understand my workflows, go ahead and enable them."**
+
+That's it. The workflow runs automatically at 7 AM ET every weekday.
+
+---
+
+## Manual Controls
+
+### Run today's posts right now
+Go to **Actions → Generate Daily Course Posts → Run workflow → Run workflow**
+
+### Generate posts for a specific date
+Go to **Actions → Generate Daily Course Posts → Run workflow**,
+enter a date in `YYYY-MM-DD` format, and click **Run workflow**.
+
+### Generate locally
+```bash
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=sk-ant-...
+python generate_posts.py              # today
+python generate_posts.py 2026-05-19   # specific date
+```
+
+---
+
+## Recurring Themes Woven Throughout All Posts
 
 - Cognitive offloading and AI tool use
 - Stress, anxiety, and resilience as adult online learners
-- Personality traits and academic success
+- Personality traits and academic performance
 - Social media's effect on development and cognition
 - EdTech tools and personalized learning
+- Current 2024–2026 research with live citation links
 
 ---
 
-## Adding a New Day
+## Customizing Topics
 
-Duplicate the most recent day's folder, rename it to today's date, and update each file. Keep citations linked and discussion questions open-ended to invite personal reflection.
+Edit `generate_posts.py` to adjust:
+- **`COURSES`** list — add, remove, or rename courses
+- **`SYSTEM_PROMPT`** — change tone, structure, or standing instructions
+- **Cron schedule** — change `'0 11 * * 1-5'` in `.github/workflows/daily-posts.yml`
+  (uses UTC; `0 11` = 7 AM ET in summer / 6 AM ET in winter)
